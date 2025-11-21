@@ -1,0 +1,23 @@
+
+<!doctype html><meta charset="utf-8"><title>IMU Recorder</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<button id=p>Permission</button><button id=s>Start</button><button id=t>Stop</button><button id=d>Download</button>
+<select id=c><option>EO_FIRM</option><option>EC_FIRM</option><option>EO_FOAM</option><option>EC_FOAM</option><option>EO_VIS</option></select>
+<input id=i placeholder="Participant ID" value="P001"><pre id=l></pre>
+<script>
+let rows=[],run=false,start=0,alpha=NaN,beta=NaN,gamma=NaN;
+function log(m){l.textContent+=m+"\n"; l.scrollTop=l.scrollHeight;}
+p.onclick=async()=>{try{
+ if(DeviceMotionEvent&&DeviceMotionEvent.requestPermission){log(await DeviceMotionEvent.requestPermission());}
+ if(DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission){log(await DeviceOrientationEvent.requestPermission());}
+}catch(e){log(e)}};
+addEventListener('deviceorientation',e=>{alpha=e.alpha;beta=e.beta;gamma=e.gamma;},true);
+addEventListener('devicemotion',e=>{if(!run)return;const t=Date.now();if(!start)start=t;
+ const a=e.accelerationIncludingGravity||e.acceleration||{}, r=e.rotationRate||{};
+ rows.push([t-start,a.x??'',a.y??'',a.z??'',r.alpha??'',r.beta??'',r.gamma??'',alpha??'',beta??'',gamma??'',i.value||'UNK',c.value]);
+},true);
+s.onclick=()=>{rows=[];start=0;run=true;log("start")}; t.onclick=()=>{run=false;log("stop "+rows.length)};
+d.onclick=()=>{const h="timestamp_ms,ax,ay,az,gx,gy,gz,alpha,beta,gamma,participant,condition\n";
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([h+rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'}));
+ a.download=`imu_${i.value||'UNK'}_${c.value}_${new Date().toISOString().replace(/[:.]/g,'')}.csv`; a.click();};
+</script>

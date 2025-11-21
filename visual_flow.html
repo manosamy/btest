@@ -1,0 +1,7 @@
+
+<!doctype html><meta charset="utf-8"><title>Visual Flow</title>
+<style>html,body,#s{height:100%;margin:0}#s{background-size:40px 40px;background-image:linear-gradient(90deg,#333 1px,transparent 1px),linear-gradient(#333 1px,transparent 1px)}</style>
+<div id=s></div><script>
+const u=new URLSearchParams(location.search),f=parseFloat(u.get('freq')||'0.3'),A=parseFloat(u.get('amp')||'40');let t0=performance.now();
+function k(ts){const t=(ts-t0)/1000,x=Math.sin(2*Math.PI*f*t)*A;s.style.backgroundPosition=`${x}px ${x}px`;requestAnimationFrame(k)}requestAnimationFrame(k);
+</script>
